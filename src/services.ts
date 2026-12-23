@@ -10,7 +10,7 @@ export const PICKABLE = [
   'unknown',
 ] as const
 /** 고르지 않아도 목록 끝에 늘 나온다. 갤럭시는 이미 로그인돼 있어 가장 확실하게 찾을 수 있다. */
-export const ALWAYS = 'play'
+export const ALWAYS = 'play' as const
 
 export type ServiceId = (typeof PICKABLE)[number] | typeof ALWAYS
 
