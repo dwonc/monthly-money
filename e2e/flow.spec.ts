@@ -37,8 +37,17 @@ test('문자도 이메일도 안 되면 공식 전화로 이어진다', async ({
   await page.goto('/#/netflix/code')
   await openOutside(page, '넷플릭스 열기')
   await tap(page, '문자가 안 왔어요')
-  await tap(page, '이메일을 몰라요')
+  await seeTitle(page, '이메일 주소를 아세요?')
+  await tap(page, '아니요, 몰라요')
   await expect(page.getByRole('link', { name: /전화 걸기/ })).toHaveAttribute('href', 'tel:003083210161')
+})
+
+test('그림 밑에 설명이 더 있으면 알려 주고, 끝까지 내리면 사라진다', async ({ page }) => {
+  await page.goto('/#/netflix/form')
+  await expect(page.locator('.more')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.more')).toHaveCount(0)
+  await expect(page.getByText('다 하면 이리로 돌아오세요')).toBeInViewport()
 })
 
 test('창을 닫았다가 링크를 다시 열면 하던 데부터 이어진다', async ({ page, context }) => {
