@@ -72,6 +72,19 @@ describe('넷플릭스 안내 지도', () => {
     }
   })
 
+  it('가입하라고 나오면 가입을 막고, 이미 끊은 뒤라면 끝낸다', () => {
+    const asked = NETFLIX.codeCheck
+    expect(asked.kind === 'ask' && asked.choices).toContainEqual({ label: '가입하라고 나와요', to: 'notHere' })
+    expect(nextOf('notHere')).toContain('done')
+  })
+
+  it('해지 화면을 여는 곳마다 일시정지를 누르지 말라고 한다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind === 'do' && node.open.url.endsWith('/cancelplan')) expect(node.avoid, id).toContain('일시정지')
+    }
+  })
+
   it('다른 계정으로 들어가기 전에 먼저 나온다', () => {
     const node = NETFLIX.other
     expect(node.kind === 'do' && node.open.url).toBe('https://www.netflix.com/logout')

@@ -107,6 +107,23 @@ test('내 목록에 다녀와도 넷플릭스는 하던 데부터 이어진다',
   await seeTitle(page, '넷플릭스에 들어가졌나요?')
 })
 
+test('길을 잃어 창이 두 개가 돼도, 새 창에서 끝낸 것을 옛 창이 지우지 않는다', async ({ page, context }) => {
+  await page.goto('/#/pick')
+  await page.getByRole('button', { name: '넷플릭스' }).click()
+  await page.goto('/#/netflix/confirm')
+  await openOutside(page, '넷플릭스 해지 화면 열기')
+
+  const again = await context.newPage()
+  await again.goto('/')
+  await tap(again, '해지됐다고 나왔어요')
+  await seeTitle(again, '넷플릭스를 끊었어요')
+
+  await tap(page, '내 목록')
+  await expect(page.getByText('1개 중 1개 끝냈어요.')).toBeVisible()
+  await page.getByRole('link', { name: /넷플릭스/ }).click()
+  await seeTitle(page, '넷플릭스를 끊었어요')
+})
+
 test('아직 못 하고 돌아왔으면 하던 화면으로 되돌아간다', async ({ page }) => {
   await page.goto('/#/netflix/confirm')
   await openOutside(page, '넷플릭스 해지 화면 열기')

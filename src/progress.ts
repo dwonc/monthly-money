@@ -33,11 +33,11 @@ export function parseProgress(raw: string | null): Progress {
 }
 
 // 저장이 막힌 브라우저에서도 안내는 되어야 한다. 이어 하기만 안 될 뿐이다.
-export function loadProgress(): Progress {
+export function loadProgress(fallback = EMPTY): Progress {
   try {
     return parseProgress(localStorage.getItem(KEY))
   } catch {
-    return EMPTY
+    return fallback
   }
 }
 export function saveProgress(progress: Progress): void {

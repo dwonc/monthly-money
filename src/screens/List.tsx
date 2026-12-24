@@ -41,7 +41,7 @@ export function List({ progress, onReset }: { progress: Progress; onReset: () =>
       {count && <p className="lead">{count}</p>}
       <ul className="rows">
         {picked.map((id) => (
-          <Row key={id} id={id} done={done.includes(id)} at={id === 'netflix' ? progress.netflix : undefined} />
+          <Row key={id} id={id} done={done.includes(id)} at={id !== 'netflix' ? undefined : done.includes(id) ? 'done' : progress.netflix} />
         ))}
       </ul>
       <h2>이것도 보면 좋아요</h2>

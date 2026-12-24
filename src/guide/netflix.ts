@@ -71,6 +71,9 @@ const URLS = {
   logout: 'https://www.netflix.com/logout',
 } as const
 
+const NO_PAUSE = "'1개월간 일시정지'는 누르지 마세요. 한 달 뒤에 다시 돈이 나가요."
+const NO_REJOIN = "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요."
+
 export const NETFLIX: Record<NodeId, GuideNode> = {
   start: {
     kind: 'ask',
@@ -98,7 +101,8 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
         ],
       },
     ],
-    note: "빈칸이 없고 '해지 완료' 단추만 보이면, 그 단추를 누르면 돼요.",
+    note: "빈칸이 없고 '해지 완료' 단추가 보이면, 그 단추만 누르면 돼요.",
+    avoid: NO_PAUSE,
     open: { label: '넷플릭스 해지 화면 열기', url: URLS.cancel },
     after: 'formCheck',
   },
@@ -133,7 +137,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     choices: [
       { label: '네, 들어갔어요', to: 'confirm' },
       { label: '문자가 안 왔어요', to: 'emailAsk' },
-      { label: '가입하라고 나와요', to: 'emailAsk' },
+      { label: '가입하라고 나와요', to: 'notHere' },
       { label: '비밀번호를 넣으래요', to: 'reset' },
       { label: '다른 말이 나왔어요', to: 'call' },
     ],
@@ -210,7 +214,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 2,
     title: "'해지 완료' 단추를 누르세요",
     scenes: [{ picture: 'cancelConfirm', lines: ["'해지 완료'를 누르세요"] }],
-    avoid: "'1개월간 일시정지'는 누르지 마세요. 한 달 뒤에 다시 돈이 나가요.",
+    avoid: NO_PAUSE,
     open: { label: '넷플릭스 해지 화면 열기', url: URLS.cancel },
     after: 'confirmCheck',
   },
@@ -232,10 +236,11 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 1,
     title: '돈은 다른 계정에서 나가고 있을 수 있어요',
     body: '다른 번호나 이메일로 가입했거나, 가족이 이 카드로 가입했을 수 있어요.',
-    avoid: "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요.",
+    avoid: NO_REJOIN,
     choices: [
       { label: '다른 번호나 이메일이 있어요', to: 'other' },
       { label: '없어요, 모르겠어요', to: 'callOther' },
+      { label: '아까 해지됐다고 나왔어요', to: 'done' },
     ],
   },
   // 들어가 있는 채로는 어느 링크를 눌러도 같은 계정이 열린다. 먼저 나와야 한다.
@@ -248,7 +253,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
       { picture: 'login', lines: ['다른 휴대폰 번호나 이메일을 넣으세요', "빨간 단추 '다음'을 누르세요"] },
       { lines: ['문자나 이메일로 온 숫자를 넣으세요'] },
     ],
-    avoid: "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요.",
+    avoid: NO_REJOIN,
     open: { label: '넷플릭스에서 나오기', url: URLS.logout },
     after: 'otherCheck',
   },

@@ -6,11 +6,21 @@ import { parseRoute } from './route'
 let progress = loadProgress()
 const listeners = new Set<() => void>()
 
-export function update(change: (now: Progress) => Progress): void {
-  progress = change(progress)
-  saveProgress(progress)
+const set = (next: Progress) => {
+  progress = next
   listeners.forEach((listener) => listener())
 }
+
+/**
+ * 길을 잃고 카톡에서 다시 열면 창이 두 개가 된다. 옛 창이 새 창의 기록을 덮지 않게
+ * 저장된 것을 다시 읽어서 바꾼다. 저장이 막혔으면 이 창이 기억하는 것을 쓴다.
+ */
+export function update(change: (now: Progress) => Progress): void {
+  const next = change(loadProgress(progress))
+  saveProgress(next)
+  set(next)
+}
+window.addEventListener('storage', () => set(loadProgress(progress)))
 
 const subscribeProgress = (onChange: () => void) => {
   listeners.add(onChange)
