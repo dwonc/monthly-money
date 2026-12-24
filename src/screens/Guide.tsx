@@ -15,6 +15,7 @@ import { COME_BACK_SPEECH, ComeBack } from '../ui/ComeBack'
 import { OpenLink } from '../ui/OpenLink'
 import { Picture } from '../ui/Picture'
 import { Screen } from '../ui/Screen'
+import { Shot } from '../ui/Shot'
 
 /** 그림 속 번호와 같은 번호를 설명에도 붙인다. 장면이 바뀌어도 번호는 이어진다. */
 const numbered = (scenes: DoNode['scenes']) => {
@@ -95,8 +96,9 @@ export function Guide({ id, onRestart }: { id: NodeId; onRestart: () => void }) 
     case 'ask':
       return (
         <Screen {...common}>
-          {body}
+          {node.shot && <Shot id={node.shot} />}
           {avoid}
+          {body}
           <Choices choices={node.choices} />
           {node.again && (
             <a className="quiet" href={to.guide(node.again)}>
