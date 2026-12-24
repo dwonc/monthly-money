@@ -26,6 +26,7 @@ npm run build
 
 - [설계와 사실 확인, 일부러 뺀 것](docs/design.md)
 - [실제 갤럭시에서 확인할 것](docs/device-check.md)
+- [어머니와 해 볼 때 쓰는 관찰지](docs/observation.md)
 - [AI와 일한 기록](docs/ai-notes.md)
 
 각 서비스의 이름과 로고는 해당 회사의 상표이며, 어떤 서비스인지 알아보는 용도로만 썼습니다. 이 프로젝트는 해당 회사들과 관계가 없습니다.
