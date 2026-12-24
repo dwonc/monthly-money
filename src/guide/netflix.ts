@@ -71,8 +71,9 @@ const URLS = {
   logout: 'https://www.netflix.com/logout',
 } as const
 
-const NO_PAUSE = "'1개월간 일시정지'나 '재가입'은 누르지 마세요. 다시 돈이 나가요."
-const NO_REJOIN = "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요."
+// 누르면 돈이 다시 나가는 단추. 넷플릭스에 가서 만나기 전에 먼저 알린다.
+const AVOID_ON_CANCEL = "'1개월간 일시정지'나 '재가입'은 누르지 마세요. 다시 돈이 나가요."
+const AVOID_ON_LOGIN = "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요."
 
 export const NETFLIX: Record<NodeId, GuideNode> = {
   start: {
@@ -102,7 +103,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
       },
     ],
     note: "빈칸이 없고 '해지 완료' 단추가 보이면, 그 단추만 누르면 돼요.",
-    avoid: NO_PAUSE,
+    avoid: AVOID_ON_CANCEL,
     open: { label: '넷플릭스 해지 화면 열기', url: URLS.cancel },
     after: 'formCheck',
   },
@@ -127,7 +128,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
       { picture: 'login', lines: ['휴대폰 번호를 넣으세요', "빨간 단추 '다음'을 누르세요"] },
       { picture: 'code', lines: ['문자로 온 숫자를 넣으세요'] },
     ],
-    avoid: NO_REJOIN,
+    avoid: AVOID_ON_LOGIN,
     open: { label: '넷플릭스 열기', url: URLS.account },
     after: 'codeCheck',
   },
@@ -163,7 +164,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
       { picture: 'loginEmail', lines: ['이메일 주소를 넣으세요', "빨간 단추 '다음'을 누르세요"] },
       { picture: 'codeEmail', lines: ['이메일로 온 숫자를 넣으세요'] },
     ],
-    avoid: NO_REJOIN,
+    avoid: AVOID_ON_LOGIN,
     open: { label: '넷플릭스 열기', url: URLS.account },
     after: 'emailCheck',
   },
@@ -217,7 +218,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 2,
     title: "'해지 완료' 단추를 누르세요",
     scenes: [{ picture: 'cancelConfirm', lines: ["'해지 완료'를 누르세요"] }],
-    avoid: NO_PAUSE,
+    avoid: AVOID_ON_CANCEL,
     open: { label: '넷플릭스 해지 화면 열기', url: URLS.cancel },
     after: 'confirmCheck',
   },
@@ -239,7 +240,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 1,
     title: '돈은 다른 계정에서 나가고 있을 수 있어요',
     body: '다른 번호나 이메일로 가입했거나, 가족이 이 카드로 가입했을 수 있어요.',
-    avoid: NO_REJOIN,
+    avoid: AVOID_ON_LOGIN,
     choices: [
       { label: '다른 번호나 이메일이 있어요', to: 'other' },
       { label: '없어요, 모르겠어요', to: 'callOther' },
@@ -250,20 +251,20 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
   other: {
     kind: 'do',
     stage: 1,
-    title: '다른 번호로 다시 들어가요',
+    title: '다른 번호나 이메일로 들어가요',
     scenes: [
       { lines: ["'로그아웃'이 보이면 누르세요", "오른쪽 위 빨간 단추 '로그인'을 누르세요"] },
       { picture: 'login', lines: ['다른 휴대폰 번호나 이메일을 넣으세요', "빨간 단추 '다음'을 누르세요"] },
       { lines: ['문자나 이메일로 온 숫자를 넣으세요'] },
     ],
-    avoid: NO_REJOIN,
+    avoid: AVOID_ON_LOGIN,
     open: { label: '넷플릭스에서 나오기', url: URLS.logout },
     after: 'otherCheck',
   },
   otherCheck: {
     kind: 'ask',
     stage: 1,
-    title: '다른 번호로 들어가졌나요?',
+    title: '이번에는 들어가졌나요?',
     choices: [
       { label: '네, 들어갔어요', to: 'confirm' },
       { label: '비밀번호를 넣으래요', to: 'reset' },
@@ -293,7 +294,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     note: '넷플릭스 화면에 다른 회사 이름이 나왔으면 그 회사에 전화하세요. 비밀번호는 누가 물어봐도 알려 주지 마세요.',
     choices: [
       { label: '전화로 해지했어요', to: 'done' },
-      { label: '다른 번호를 알아냈어요', to: 'other' },
+      { label: '다른 번호나 이메일을 알아냈어요', to: 'other' },
       { label: '처음부터 다시 할래요', to: 'start' },
     ],
   },
