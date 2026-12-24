@@ -1,6 +1,7 @@
 import { to } from '../route'
 import { SERVICES, type ServiceId } from '../services'
 import { toSpeech } from '../speech'
+import { COME_BACK_SPEECH, ComeBack } from '../ui/ComeBack'
 import { Logo } from '../ui/Logo'
 import { OpenLink } from '../ui/OpenLink'
 import { Screen } from '../ui/Screen'
@@ -63,7 +64,7 @@ export function Service({ id, check, onDone }: Props) {
   return (
     <Screen
       title={title}
-      speech={toSpeech([title, lead, ...service.path, service.tip])}
+      speech={toSpeech([title, lead, ...service.path, service.tip, COME_BACK_SPEECH])}
       top={<Logo id={id} />}
       footer={<OpenLink url={service.open.url} label={service.open.label} next={to.serviceCheck(id)} />}
     >
@@ -74,6 +75,7 @@ export function Service({ id, check, onDone }: Props) {
         ))}
       </ol>
       {service.tip && <p className="note">{service.tip}</p>}
+      <ComeBack />
     </Screen>
   )
 }

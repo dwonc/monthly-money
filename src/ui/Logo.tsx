@@ -21,6 +21,22 @@ export function Logo({ id }: { id: ServiceId }) {
       {SHAPES[id] ? (
         <svg viewBox="0 0 24 24">
           <path d={SHAPES[id]} />
+          {id === 'play' && (
+            <g aria-hidden="true">
+              <path
+                className="logo__play-tip"
+                d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"
+              />
+              <path
+                className="logo__play-top"
+                d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"
+              />
+              <path
+                className="logo__play-bottom"
+                d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"
+              />
+            </g>
+          )}
         </svg>
       ) : (
         <span className="logo__word">{WORDS[id]}</span>

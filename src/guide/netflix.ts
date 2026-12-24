@@ -16,6 +16,7 @@ export const NODE_IDS = [
   'formCheck',
   'code',
   'codeCheck',
+  'emailAsk',
   'email',
   'emailCheck',
   'reset',
@@ -51,7 +52,6 @@ export type DoNode = Base & {
   avoid?: string
   open: { label: string; url: string }
   after: NodeId
-  alt?: Choice
 }
 export type CallNode = Base & { kind: 'call'; script: string; choices: Choice[] }
 export type DoneNode = Base & { kind: 'done' }
@@ -125,25 +125,33 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     title: '넷플릭스에 들어가졌나요?',
     choices: [
       { label: '네, 들어갔어요', to: 'confirm' },
-      { label: '문자가 안 왔어요', to: 'email' },
-      { label: '가입하라고 나와요', to: 'email' },
+      { label: '문자가 안 왔어요', to: 'emailAsk' },
+      { label: '가입하라고 나와요', to: 'emailAsk' },
       { label: '비밀번호를 넣으래요', to: 'reset' },
     ],
     again: 'code',
   },
 
+  emailAsk: {
+    kind: 'ask',
+    stage: 1,
+    title: '이메일 주소를 아세요?',
+    body: '번호 대신 이메일로 가입했을 수 있어요.',
+    choices: [
+      { label: '네, 알아요', to: 'email' },
+      { label: '아니요, 몰라요', to: 'call' },
+    ],
+  },
   email: {
     kind: 'do',
     stage: 1,
-    title: '이번에는 이메일로 해 볼게요',
-    body: '번호 대신 이메일로 가입했을 수 있어요.',
+    title: '이메일로 들어가요',
     scenes: [
       { picture: 'loginEmail', lines: ['이메일 주소를 넣으세요', "빨간 단추 '다음'을 누르세요"] },
       { picture: 'codeEmail', lines: ['이메일로 온 숫자를 넣으세요'] },
     ],
     open: { label: '넷플릭스 열기', url: URLS.account },
     after: 'emailCheck',
-    alt: { label: '이메일을 몰라요', to: 'call' },
   },
   emailCheck: {
     kind: 'ask',

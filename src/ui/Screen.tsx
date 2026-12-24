@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { NAME } from '../name'
 import { to } from '../route'
 import { canSpeak, useSpeech } from '../speech'
 
@@ -15,9 +16,30 @@ type Props = {
   footer?: ReactNode
 }
 
+/**
+ * 아래에 붙은 단추 밑으로 글이 더 이어지는지.
+ * 그림이 단추 바로 위에서 끝나면 다 본 줄 알고 설명을 지나치기 쉽다.
+ */
+function useMoreBelow() {
+  const end = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState(false)
+
+  useEffect(() => {
+    if (!end.current) return
+    const watcher = new IntersectionObserver(([entry]) => setMore(!entry.isIntersecting), {
+      rootMargin: '0px 0px 40px',
+    })
+    watcher.observe(end.current)
+    return () => watcher.disconnect()
+  }, [])
+
+  return { end, more }
+}
+
 export function Screen({ title, speech, home = true, top, children, footer }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const { speaking, toggle } = useSpeech(speech)
+  const { end, more } = useMoreBelow()
 
   // 화면이 바뀌면 맨 위부터 보이고, 화면 읽기 프로그램도 제목부터 읽게 한다.
   useEffect(() => {
@@ -33,7 +55,7 @@ export function Screen({ title, speech, home = true, top, children, footer }: Pr
             내 목록
           </a>
         ) : (
-          <span className="bar__name">매달 나가는 돈 찾기</span>
+          <span className="bar__name">{NAME}</span>
         )}
         {canSpeak && (
           <button type="button" className="bar__speak" aria-pressed={speaking} onClick={toggle}>
@@ -48,7 +70,17 @@ export function Screen({ title, speech, home = true, top, children, footer }: Pr
         </h1>
         {children}
       </main>
-      {footer && <footer className="actions">{footer}</footer>}
+      {footer && (
+        <footer className="actions">
+          {more && (
+            <p className="more" aria-hidden="true">
+              아래에 더 있어요
+            </p>
+          )}
+          {footer}
+        </footer>
+      )}
+      <div ref={end} />
     </div>
   )
 }

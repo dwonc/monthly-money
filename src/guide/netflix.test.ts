@@ -8,7 +8,7 @@ const nextOf = (id: NodeId): NodeId[] => {
     case 'ask':
       return [...node.choices.map((choice) => choice.to), ...(node.again ? [node.again] : [])]
     case 'do':
-      return [node.after, ...(node.alt ? [node.alt.to] : [])]
+      return [node.after]
     case 'call':
       return node.choices.map((choice) => choice.to)
     case 'done':

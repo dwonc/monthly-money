@@ -12,7 +12,7 @@ export function Pick({ progress, onToggle }: { progress: Progress; onToggle: (id
   return (
     <Screen
       title={TITLE}
-      home={count > 0}
+      home={false}
       speech={toSpeech([TITLE, ...PICKABLE.map((id) => SERVICES[id].name), '다 골랐으면 맨 아래 다음을 누르세요'])}
       footer={
         count > 0 ? (

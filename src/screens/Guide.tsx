@@ -11,11 +11,10 @@ import {
 } from '../guide/netflix'
 import { to } from '../route'
 import { toSpeech } from '../speech'
+import { COME_BACK_SPEECH, ComeBack } from '../ui/ComeBack'
 import { OpenLink } from '../ui/OpenLink'
 import { Picture } from '../ui/Picture'
 import { Screen } from '../ui/Screen'
-
-const LOST = '헤매면 카톡에 있는 이 링크를 다시 누르세요. 하던 데부터 이어져요.'
 
 /** 그림 속 번호와 같은 번호를 설명에도 붙인다. 장면이 바뀌어도 번호는 이어진다. */
 const numbered = (scenes: DoNode['scenes']) => {
@@ -38,6 +37,7 @@ const speechOf = (node: GuideNode): string => {
         ...node.scenes.flatMap((scene) => scene.lines),
         node.avoid,
         node.note,
+        COME_BACK_SPEECH,
         `이제 맨 아래 ${node.open.label}를 누르세요`,
       ])
     case 'call':
@@ -120,12 +120,8 @@ export function Guide({ id }: { id: NodeId }) {
           ))}
           {node.avoid && <p className="avoid">{node.avoid}</p>}
           {note}
-          <p className="small">그림은 실제 화면과 조금 다를 수 있어요. {LOST}</p>
-          {node.alt && (
-            <a className="quiet" href={to.guide(node.alt.to)}>
-              {node.alt.label}
-            </a>
-          )}
+          <ComeBack />
+          <p className="small">그림은 실제 화면과 조금 다를 수 있어요.</p>
         </Screen>
       )
 
