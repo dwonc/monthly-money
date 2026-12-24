@@ -55,6 +55,20 @@ describe('넷플릭스 안내 지도', () => {
     }
   })
 
+  it.each(['formCheck', 'confirmCheck'] as const)('%s 에서 이 계정에 없다고 하면, 재가입을 막고 다른 계정을 찾게 한다', (id) => {
+    const node = NETFLIX[id]
+    expect(node.kind === 'ask' && node.choices).toContainEqual({ label: '이 계정엔 없어요', to: 'notHere' })
+    for (const next of ['notHere', 'other'] as const) {
+      const screen = NETFLIX[next]
+      expect('avoid' in screen && screen.avoid, next).toContain('재가입')
+    }
+  })
+
+  it('다른 계정으로 들어가기 전에 먼저 나온다', () => {
+    const node = NETFLIX.other
+    expect(node.kind === 'do' && node.open.url).toBe('https://www.netflix.com/logout')
+  })
+
   it('바깥으로 나가는 주소는 넷플릭스 공식 주소뿐이다', () => {
     for (const id of NODE_IDS) {
       const node = NETFLIX[id]
@@ -67,6 +81,7 @@ describe('넷플릭스 안내 지도', () => {
       const node = NETFLIX[id]
       if (node.kind !== 'do') continue
       for (const { picture, lines } of node.scenes) {
+        if (!picture) continue
         const parts: Part[] = PICTURES[picture].parts
         const marks = parts.flatMap((part) => part.mark ?? [])
         expect(marks, `${id} / ${picture}`).toEqual(lines.map((_, index) => index + 1))
@@ -79,6 +94,7 @@ describe('넷플릭스 안내 지도', () => {
       const node = NETFLIX[id]
       if (node.kind !== 'do') continue
       for (const { picture, lines } of node.scenes) {
+        if (!picture) continue
         const labels = PICTURES[picture].parts.map((part) => part.text)
         for (const [, name] of lines.join('\n').matchAll(/'([^']+)'/g)) expect(labels, id).toContain(name)
       }

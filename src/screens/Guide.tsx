@@ -29,7 +29,7 @@ const numbered = (scenes: DoNode['scenes']) => {
 const speechOf = (node: GuideNode): string => {
   switch (node.kind) {
     case 'ask':
-      return toSpeech([node.title, node.body, ...node.choices.map((choice) => choice.label), '이 중에서 누르세요'])
+      return toSpeech([node.title, node.body, node.avoid, ...node.choices.map((choice) => choice.label), '이 중에서 누르세요'])
     case 'do':
       return toSpeech([
         node.title,
@@ -84,6 +84,7 @@ export function Guide({ id }: { id: NodeId }) {
     top: 'stage' in node ? <Stages now={node.stage} /> : undefined,
   }
   const body = node.body && <p className="lead">{node.body}</p>
+  const avoid = 'avoid' in node && node.avoid && <p className="avoid">{node.avoid}</p>
   const note = node.note && <p className="note">{node.note}</p>
 
   switch (node.kind) {
@@ -91,6 +92,7 @@ export function Guide({ id }: { id: NodeId }) {
       return (
         <Screen {...common}>
           {body}
+          {avoid}
           <Choices choices={node.choices} />
           {node.again && (
             <a className="quiet" href={to.guide(node.again)}>
@@ -109,8 +111,8 @@ export function Guide({ id }: { id: NodeId }) {
         >
           {body}
           {numbered(node.scenes).map(({ picture, lines, first }) => (
-            <Fragment key={picture}>
-              <Picture id={picture} first={first} />
+            <Fragment key={first}>
+              {picture && <Picture id={picture} first={first} />}
               <ol className="steps" start={first}>
                 {lines.map((line) => (
                   <li key={line}>{line}</li>
@@ -118,7 +120,7 @@ export function Guide({ id }: { id: NodeId }) {
               </ol>
             </Fragment>
           ))}
-          {node.avoid && <p className="avoid">{node.avoid}</p>}
+          {avoid}
           {note}
           <ComeBack />
           <p className="small">그림은 실제 화면과 조금 다를 수 있어요.</p>

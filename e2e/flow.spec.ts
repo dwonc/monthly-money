@@ -42,6 +42,28 @@ test('문자도 이메일도 안 되면 공식 전화로 이어진다', async ({
   await expect(page.getByRole('link', { name: /전화 걸기/ })).toHaveAttribute('href', 'tel:003083210161')
 })
 
+test('이 계정에 없으면 나와서 다른 계정으로 들어가 끝낸다', async ({ page }) => {
+  await page.goto('/#/netflix/confirm')
+  await openOutside(page, '넷플릭스 해지 화면 열기')
+  await tap(page, '이 계정엔 없어요')
+  await expect(page.getByText("'재가입'이나 '가입하기'는 누르지 마세요")).toBeVisible()
+
+  await tap(page, '다른 번호나 이메일이 있어요')
+  expect(await openOutside(page, '넷플릭스에서 나오기')).toBe('https://www.netflix.com/logout')
+  await tap(page, '네, 들어갔어요')
+  await openOutside(page, '넷플릭스 해지 화면 열기')
+  await tap(page, '해지됐다고 나왔어요')
+  await seeTitle(page, '넷플릭스를 끊었어요')
+})
+
+test('다른 계정도 모르면 전화로 찾아 달라고 한다', async ({ page }) => {
+  await page.goto('/#/netflix/formCheck')
+  await tap(page, '이 계정엔 없어요')
+  await tap(page, '없어요, 모르겠어요')
+  await expect(page.getByText('제 계정엔 없대요')).toBeVisible()
+  await expect(page.getByRole('link', { name: /전화 걸기/ })).toHaveAttribute('href', 'tel:003083210161')
+})
+
 test('그림 밑에 설명이 더 있으면 알려 주고, 끝까지 내리면 사라진다', async ({ page }) => {
   await page.goto('/#/netflix/form')
   await expect(page.locator('.more')).toBeVisible()

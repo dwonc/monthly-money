@@ -23,7 +23,11 @@ export const NODE_IDS = [
   'resetCheck',
   'confirm',
   'confirmCheck',
+  'notHere',
+  'other',
+  'otherCheck',
   'call',
+  'callOther',
   'done',
 ] as const
 export type NodeId = (typeof NODE_IDS)[number]
@@ -34,22 +38,23 @@ export const STAGES = ['들어가기', '해지 누르기', '확인하기'] as co
 export type Stage = 1 | 2 | 3
 
 export type Choice = { label: string; to: NodeId }
-/** 그림 한 장과, 그림 속 번호에 맞춘 설명 */
-export type Scene = { picture: PictureId; lines: string[] }
+/** 그림 한 장과, 그림 속 번호에 맞춘 설명. 실제 화면을 못 본 곳은 그림 없이 글만 둔다. */
+export type Scene = { picture?: PictureId; lines: string[] }
 
 type Base = { title: string; body?: string; note?: string }
-export type AskNode = Base & {
+/** 누르면 안 되는 것 */
+type Avoid = { avoid?: string }
+export type AskNode = Base & Avoid & {
   kind: 'ask'
   stage: Stage
   choices: Choice[]
   /** 아직 못 했거나 그림을 다시 보고 싶을 때 돌아갈 곳 */
   again?: NodeId
 }
-export type DoNode = Base & {
+export type DoNode = Base & Avoid & {
   kind: 'do'
   stage: Stage
   scenes: Scene[]
-  avoid?: string
   open: { label: string; url: string }
   after: NodeId
 }
@@ -63,6 +68,7 @@ const URLS = {
   cancel: 'https://www.netflix.com/cancelplan',
   account: 'https://www.netflix.com/account',
   reset: 'https://www.netflix.com/loginhelp',
+  logout: 'https://www.netflix.com/logout',
 } as const
 
 export const NETFLIX: Record<NodeId, GuideNode> = {
@@ -103,6 +109,7 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     choices: [
       { label: '해지됐다고 나왔어요', to: 'done' },
       { label: '비밀번호가 틀렸대요', to: 'code' },
+      { label: '이 계정엔 없어요', to: 'notHere' },
       { label: '다른 말이 나왔어요', to: 'call' },
     ],
     again: 'form',
@@ -213,9 +220,45 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     choices: [
       { label: '해지됐다고 나왔어요', to: 'done' },
       { label: '비밀번호를 넣으래요', to: 'reset' },
-      { label: '해지 단추가 안 보여요', to: 'call' },
+      { label: '이 계정엔 없어요', to: 'notHere' },
     ],
     again: 'confirm',
+  },
+
+  notHere: {
+    kind: 'ask',
+    stage: 1,
+    title: '돈은 다른 계정에서 나가고 있을 수 있어요',
+    body: '다른 번호나 이메일로 가입했거나, 가족이 이 카드로 가입했을 수 있어요.',
+    avoid: "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요.",
+    choices: [
+      { label: '다른 번호나 이메일이 있어요', to: 'other' },
+      { label: '없어요, 모르겠어요', to: 'callOther' },
+    ],
+  },
+  // 들어가 있는 채로는 어느 링크를 눌러도 같은 계정이 열린다. 먼저 나와야 한다.
+  other: {
+    kind: 'do',
+    stage: 1,
+    title: '다른 번호로 다시 들어가요',
+    scenes: [
+      { lines: ["'로그아웃'이 보이면 누르세요", "오른쪽 위 빨간 단추 '로그인'을 누르세요"] },
+      { picture: 'login', lines: ['다른 휴대폰 번호나 이메일을 넣으세요', "빨간 단추 '다음'을 누르세요"] },
+      { lines: ['문자나 이메일로 온 숫자를 넣으세요'] },
+    ],
+    avoid: "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요.",
+    open: { label: '넷플릭스에서 나오기', url: URLS.logout },
+    after: 'otherCheck',
+  },
+  otherCheck: {
+    kind: 'ask',
+    stage: 1,
+    title: '다른 번호로 들어가졌나요?',
+    choices: [
+      { label: '네, 들어갔어요', to: 'confirm' },
+      { label: '아니요, 안 돼요', to: 'callOther' },
+    ],
+    again: 'other',
   },
 
   call: {
@@ -227,6 +270,19 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     choices: [
       { label: '전화로 해지했어요', to: 'done' },
       { label: '이제 들어갈 수 있어요', to: 'confirm' },
+      { label: '처음부터 다시 할래요', to: 'start' },
+    ],
+  },
+
+  callOther: {
+    kind: 'call',
+    title: '전화로 찾아 달라고 해요',
+    body: '넷플릭스 공식 무료 전화예요. 이렇게 말하세요.',
+    script: '제 카드로 넷플릭스 돈이 나가는데 제 계정엔 없대요. 찾아서 끊어 주세요.',
+    note: '넷플릭스 화면에 다른 회사 이름이 나왔으면 그 회사에 전화하세요. 비밀번호는 누가 물어봐도 알려 주지 마세요.',
+    choices: [
+      { label: '전화로 해지했어요', to: 'done' },
+      { label: '다른 번호를 알아냈어요', to: 'other' },
       { label: '처음부터 다시 할래요', to: 'start' },
     ],
   },
