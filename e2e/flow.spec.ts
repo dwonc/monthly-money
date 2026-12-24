@@ -47,7 +47,7 @@ test('이 계정에 없으면 나와서 다른 계정으로 들어가 끝낸다'
   await openOutside(page, '넷플릭스 해지 화면 열기')
   await tap(page, '이미 해지됐다고 나와요')
   await expect(page.getByText("'멤버십 재시작'은 누르지 마세요")).toBeVisible()
-  await expect(page.getByRole('img', { name: /멤버십이 이미 해지되었습니다/ })).toHaveJSProperty('complete', true)
+  await expect(page.getByRole('img', { name: /멤버십 재시작/ })).toHaveJSProperty('complete', true)
 
   await tap(page, '다른 번호나 이메일이 있어요')
   expect(await openOutside(page, '넷플릭스에서 나오기')).toBe('https://www.netflix.com/logout')

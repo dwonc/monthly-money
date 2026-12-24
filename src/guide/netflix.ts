@@ -243,12 +243,11 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
   already: {
     kind: 'ask',
     stage: 1,
-    title: '이 화면이면 아직 끝난 게 아니에요',
-    body: '카드에서 돈이 나간다면, 다른 번호나 이메일로 가입한 거예요.',
+    title: '그래도 돈이 나가면 다른 계정이 있는 거예요',
     shot: 'already',
     avoid: "'멤버십 재시작'은 누르지 마세요. 돈이 또 나가요.",
     choices: [
-      { label: '방금 제가 해지했어요', to: 'done' },
+      { label: '제가 해지한 거예요', to: 'done' },
       { label: '다른 번호나 이메일이 있어요', to: 'other' },
       { label: '없어요, 모르겠어요', to: 'callOther' },
     ],

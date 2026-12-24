@@ -64,6 +64,8 @@ export const SERVICES: Record<ServiceId, Service> = {
     cue: '방송 다시보기',
     kind: 'link',
     path: ['이용권내역', '해지'],
+    // 로그인 전에도 '이용권 결제 내역이 없어요'라고 나와서, 안 쓰는 줄 알고 그냥 나올 수 있다.
+    tip: "'내역이 없어요'라고 나오면 먼저 로그인하세요.",
     open: { label: '웨이브 이용권 열기', url: 'https://m.wavve.com/my/subscription_ticket' },
     source: "로그인 전 화면에서 '이용권내역'까지 확인. 해지 단추는 실제 화면 확인 필요",
   },
