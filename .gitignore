@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# 배포 도구가 PC에 남기는 파일과 환경값
+.vercel
+.env*
+
 # 시험과 작업용 임시 파일
 test-results
 playwright-report
