@@ -59,6 +59,11 @@ export function markDone(progress: Progress, id: ServiceId): Progress {
   return progress.done.includes(id) ? progress : { ...progress, done: [...progress.done, id] }
 }
 
+export const unmarkDone = (progress: Progress, id: ServiceId): Progress => ({
+  ...progress,
+  done: progress.done.filter((item) => item !== id),
+})
+
 /** 화면을 옮길 때마다 기억한다. 넷플릭스 안내가 끝나면 목록에도 끝난 것으로 남긴다. */
 export function visit(progress: Progress, hash: string): Progress {
   const route = parseRoute(hash)

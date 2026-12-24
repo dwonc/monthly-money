@@ -79,7 +79,8 @@ function Choices({ choices }: { choices: Choice[] }) {
   )
 }
 
-export function Guide({ id }: { id: NodeId }) {
+/** onRestart 는 끊은 것으로 잘못 눌렀을 때 되돌린다. */
+export function Guide({ id, onRestart }: { id: NodeId; onRestart: () => void }) {
   const node = NETFLIX[id]
   const common = {
     title: node.title,
@@ -163,6 +164,9 @@ export function Guide({ id }: { id: NodeId }) {
           <a className="phone" href={NETFLIX_PHONE.href}>
             {NETFLIX_PHONE.label}
           </a>
+          <button type="button" className="quiet" onClick={onRestart}>
+            아직 못 끊었어요
+          </button>
         </Screen>
       )
   }

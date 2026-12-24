@@ -124,6 +124,24 @@ test('길을 잃어 창이 두 개가 돼도, 새 창에서 끝낸 것을 옛 �
   await seeTitle(page, '넷플릭스를 끊었어요')
 })
 
+test('끝을 잘못 눌렀으면 처음부터 다시 할 수 있다', async ({ page }) => {
+  await page.goto('/#/pick')
+  await page.getByRole('button', { name: '넷플릭스' }).click()
+  await page.goto('/#/netflix/done')
+  await page.getByRole('button', { name: '아직 못 끊었어요' }).click()
+  await seeTitle(page, '넷플릭스 비밀번호가 기억나세요?')
+  await tap(page, '내 목록')
+  await expect(page.getByText('1개 중 0개 끝냈어요.')).toBeVisible()
+})
+
+test('고를 답이 화면 밖에 더 있으면 알려 준다', async ({ page }) => {
+  await page.goto('/#/netflix/notHere')
+  await expect(page.locator('.more')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.more')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '아까 해지됐다고 나왔어요' })).toBeInViewport({ ratio: 1 })
+})
+
 test('아직 못 하고 돌아왔으면 하던 화면으로 되돌아간다', async ({ page }) => {
   await page.goto('/#/netflix/confirm')
   await openOutside(page, '넷플릭스 해지 화면 열기')

@@ -85,6 +85,17 @@ describe('넷플릭스 안내 지도', () => {
     }
   })
 
+  it('계정이나 해지 화면으로 보내기 전에, 가입 단추를 누르지 말라고 먼저 알린다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind === 'do' && id !== 'reset') expect(node.avoid, id).toContain('가입')
+    }
+  })
+
+  it('들어가는 길마다, 비밀번호를 넣으라고 나오면 새로 만들게 한다', () => {
+    for (const id of ['codeCheck', 'emailCheck', 'otherCheck'] as const) expect(nextOf(id), id).toContain('reset')
+  })
+
   it('다른 계정으로 들어가기 전에 먼저 나온다', () => {
     const node = NETFLIX.other
     expect(node.kind === 'do' && node.open.url).toBe('https://www.netflix.com/logout')
