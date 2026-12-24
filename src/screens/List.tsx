@@ -1,3 +1,4 @@
+import type { NodeId } from '../guide/netflix'
 import type { Progress } from '../progress'
 import { to } from '../route'
 import { ALWAYS, SERVICES, type ServiceId } from '../services'
@@ -5,14 +6,16 @@ import { toSpeech } from '../speech'
 import { Logo } from '../ui/Logo'
 import { Screen } from '../ui/Screen'
 
-function Row({ id, done }: { id: ServiceId; done: boolean }) {
+/** at 은 넷플릭스 안내를 어디까지 했는지. 다른 서비스는 한 화면이라 이을 것이 없다. */
+function Row({ id, done, at = 'start' }: { id: ServiceId; done: boolean; at?: NodeId }) {
   const service = SERVICES[id]
+  const todo = at === 'start' ? '확인하기' : '이어서 하기'
   return (
     <li>
-      <a className={done ? 'row row--done' : 'row'} href={to.service(id)}>
+      <a className={done ? 'row row--done' : 'row'} href={at === 'start' ? to.service(id) : to.guide(at)}>
         <Logo id={id} />
         <span className="row__name">{service.name}</span>
-        <span className="row__state">{done ? '끝냈어요' : '확인하기'}</span>
+        <span className="row__state">{done ? '끝냈어요' : todo}</span>
       </a>
     </li>
   )
@@ -38,7 +41,7 @@ export function List({ progress, onReset }: { progress: Progress; onReset: () =>
       {count && <p className="lead">{count}</p>}
       <ul className="rows">
         {picked.map((id) => (
-          <Row key={id} id={id} done={done.includes(id)} />
+          <Row key={id} id={id} done={done.includes(id)} at={id === 'netflix' ? progress.netflix : undefined} />
         ))}
       </ul>
       <h2>이것도 보면 좋아요</h2>

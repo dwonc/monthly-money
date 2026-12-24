@@ -41,6 +41,14 @@ describe('넷플릭스 안내 지도', () => {
     expect(reachable(id)).toContain('call')
   })
 
+  it('넷플릭스에 다녀온 뒤 맞는 답이 없으면, 한 번만 눌러 전화 화면으로 간다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind !== 'do') continue
+      expect(nextOf(node.after).some((next) => NETFLIX[next].kind === 'call'), node.after).toBe(true)
+    }
+  })
+
   it('아무도 못 가는 화면이 없다', () => {
     expect([...reachable('start')].sort()).toEqual([...NODE_IDS].sort())
   })

@@ -40,7 +40,7 @@ export function Service({ id, check, onDone }: Props) {
   if (check) {
     const title = `${service.name}, 어떻게 됐나요?`
     return (
-      <Screen title={title} speech={toSpeech([title, '끊었어요', '돈 나가는 게 아니었어요', '나중에 할게요'])}>
+      <Screen title={title} speech={toSpeech([title, '끊었어요', '돈 나가는 게 아니었어요', '못 찾겠어요', '나중에 할게요', '아직 못 했어요'])}>
         <div className="choices">
           <button type="button" className="choice" onClick={finish}>
             끊었어요
@@ -48,12 +48,15 @@ export function Service({ id, check, onDone }: Props) {
           <button type="button" className="choice" onClick={finish}>
             돈 나가는 게 아니었어요
           </button>
+          <a className="choice" href={to.service('unknown')}>
+            못 찾겠어요
+          </a>
           <a className="choice" href={to.list()}>
             나중에 할게요
           </a>
         </div>
         <a className="quiet" href={to.service(id)}>
-          순서 다시 보기
+          아직 못 했어요
         </a>
       </Screen>
     )

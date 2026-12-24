@@ -1,4 +1,5 @@
 /** 진행 상황. 이 휴대폰 안(localStorage)에만 둔다. */
+import { isNodeId, type NodeId } from './guide/netflix'
 import { parseRoute, to } from './route'
 import { isServiceId, PICKABLE, type ServiceId } from './services'
 
@@ -7,10 +8,12 @@ export type Progress = {
   done: ServiceId[]
   /** 마지막으로 본 화면의 주소. 링크를 다시 열면 여기부터 잇는다 */
   last: string
+  /** 넷플릭스 안내에서 마지막으로 본 화면. 목록에 다녀와도 여기부터 잇는다 */
+  netflix: NodeId
 }
 
 const KEY = 'monthly-money:v1'
-export const EMPTY: Progress = { picked: [], done: [], last: '' }
+export const EMPTY: Progress = { picked: [], done: [], last: '', netflix: 'start' }
 
 /** 저장된 글이 깨졌거나 옛 모양이어도 알아볼 수 있는 것만 살린다. */
 export function parseProgress(raw: string | null): Progress {
@@ -25,6 +28,7 @@ export function parseProgress(raw: string | null): Progress {
     picked: ids(data.picked),
     done: ids(data.done),
     last: typeof data.last === 'string' ? data.last : '',
+    netflix: isNodeId(data.netflix) ? data.netflix : 'start',
   }
 }
 
@@ -59,8 +63,9 @@ export function markDone(progress: Progress, id: ServiceId): Progress {
 export function visit(progress: Progress, hash: string): Progress {
   const route = parseRoute(hash)
   if (route.name === 'entry') return progress
-  const finished = route.name === 'guide' && route.node === 'done'
-  return { ...(finished ? markDone(progress, 'netflix') : progress), last: hash }
+  if (route.name !== 'guide') return { ...progress, last: hash }
+  const next = route.node === 'done' ? markDone(progress, 'netflix') : progress
+  return { ...next, last: hash, netflix: route.node }
 }
 
 /** 링크를 다시 열었을 때 갈 곳 */

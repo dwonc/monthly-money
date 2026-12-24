@@ -93,6 +93,34 @@ test('넷플릭스가 같은 창에서 열려도 뒤로 가면 질문이 기다�
   await seeTitle(page, '넷플릭스에 뭐라고 나왔나요?')
 })
 
+test('내 목록에 다녀와도 넷플릭스는 하던 데부터 이어진다', async ({ page }) => {
+  await page.goto('/#/pick')
+  await page.getByRole('button', { name: '넷플릭스' }).click()
+  await tap(page, '1개 골랐어요. 다음')
+  await page.getByRole('link', { name: /넷플릭스/ }).click()
+  await tap(page, '아니요, 몰라요')
+  await openOutside(page, '넷플릭스 열기')
+  await tap(page, '내 목록')
+
+  await expect(page.getByRole('link', { name: /넷플릭스/ })).toContainText('이어서 하기')
+  await page.getByRole('link', { name: /넷플릭스/ }).click()
+  await seeTitle(page, '넷플릭스에 들어가졌나요?')
+})
+
+test('아직 못 하고 돌아왔으면 하던 화면으로 되돌아간다', async ({ page }) => {
+  await page.goto('/#/netflix/confirm')
+  await openOutside(page, '넷플릭스 해지 화면 열기')
+  await tap(page, '아직 못 했어요')
+  await seeTitle(page, "'해지 완료' 단추를 누르세요")
+})
+
+test('다른 서비스에서 끊는 곳을 못 찾으면 카드 회사에 물어보게 한다', async ({ page }) => {
+  await page.goto('/#/service/tving')
+  await openOutside(page, '티빙 열기')
+  await tap(page, '못 찾겠어요')
+  await seeTitle(page, '카드 회사에 물어보세요')
+})
+
 test('휴대폰의 뒤로 가기로 앞 화면에 간다', async ({ page }) => {
   await page.goto('/#/netflix/start')
   await tap(page, '아니요, 몰라요')
