@@ -9,7 +9,7 @@ describe('진행 상황', () => {
 
   it('모르는 서비스는 버리고 아는 것만 살린다', () => {
     const raw = JSON.stringify({ picked: ['netflix', 'toString', 'old'], done: [1, 'tving'], last: '#/list' })
-    expect(parseProgress(raw)).toEqual({ picked: ['netflix'], done: ['tving'], last: '#/list' })
+    expect(parseProgress(raw)).toEqual({ ...EMPTY, picked: ['netflix'], done: ['tving'], last: '#/list' })
   })
 
   it('누른 순서와 상관없이 화면 순서로 두고, 다시 누르면 뺀다', () => {
@@ -22,6 +22,13 @@ describe('진행 상황', () => {
     expect(entryHash(EMPTY)).toBe(to.pick())
     expect(entryHash(visit(EMPTY, to.guide('codeCheck')))).toBe('#/netflix/codeCheck')
     expect(entryHash({ ...EMPTY, last: '#/없어진-화면' })).toBe(to.pick())
+  })
+
+  it('다른 화면에 다녀와도 넷플릭스를 어디까지 했는지는 남는다', () => {
+    const left = visit(visit(EMPTY, to.guide('codeCheck')), to.list())
+    expect(left).toMatchObject({ last: '#/list', netflix: 'codeCheck' })
+    expect(parseProgress(JSON.stringify(left))).toEqual(left)
+    expect(parseProgress('{"netflix":"없어진 화면"}').netflix).toBe('start')
   })
 
   it('넷플릭스 안내가 끝나면 목록에도 끝난 것으로 남는다', () => {

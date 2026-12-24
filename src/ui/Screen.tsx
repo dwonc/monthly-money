@@ -70,7 +70,7 @@ export function Screen({ title, speech, home = true, top, children, footer }: Pr
         </h1>
         {children}
       </main>
-      {footer && (
+      {(footer || more) && (
         <footer className="actions">
           {more && (
             <p className="more" aria-hidden="true">

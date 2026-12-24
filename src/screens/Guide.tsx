@@ -26,10 +26,13 @@ const numbered = (scenes: DoNode['scenes']) => {
   })
 }
 
+/** 넷플릭스에서 아직 못 하고 돌아왔을 때. 하던 화면으로 되돌아간다. */
+const NOT_YET = '아직 못 했어요'
+
 const speechOf = (node: GuideNode): string => {
   switch (node.kind) {
     case 'ask':
-      return toSpeech([node.title, node.body, node.avoid, ...node.choices.map((choice) => choice.label), '이 중에서 누르세요'])
+      return toSpeech([node.title, node.body, node.avoid, ...node.choices.map((choice) => choice.label), node.again && NOT_YET, '이 중에서 누르세요'])
     case 'do':
       return toSpeech([
         node.title,
@@ -76,7 +79,8 @@ function Choices({ choices }: { choices: Choice[] }) {
   )
 }
 
-export function Guide({ id }: { id: NodeId }) {
+/** onRestart 는 끊은 것으로 잘못 눌렀을 때 되돌린다. */
+export function Guide({ id, onRestart }: { id: NodeId; onRestart: () => void }) {
   const node = NETFLIX[id]
   const common = {
     title: node.title,
@@ -96,7 +100,7 @@ export function Guide({ id }: { id: NodeId }) {
           <Choices choices={node.choices} />
           {node.again && (
             <a className="quiet" href={to.guide(node.again)}>
-              그림 다시 보기
+              {NOT_YET}
             </a>
           )}
           {note}
@@ -160,6 +164,9 @@ export function Guide({ id }: { id: NodeId }) {
           <a className="phone" href={NETFLIX_PHONE.href}>
             {NETFLIX_PHONE.label}
           </a>
+          <button type="button" className="quiet" onClick={onRestart}>
+            아직 못 끊었어요
+          </button>
         </Screen>
       )
   }

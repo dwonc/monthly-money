@@ -41,6 +41,14 @@ describe('넷플릭스 안내 지도', () => {
     expect(reachable(id)).toContain('call')
   })
 
+  it('넷플릭스에 다녀온 뒤 맞는 답이 없으면, 한 번만 눌러 전화 화면으로 간다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind !== 'do') continue
+      expect(nextOf(node.after).some((next) => NETFLIX[next].kind === 'call'), node.after).toBe(true)
+    }
+  })
+
   it('아무도 못 가는 화면이 없다', () => {
     expect([...reachable('start')].sort()).toEqual([...NODE_IDS].sort())
   })
@@ -62,6 +70,30 @@ describe('넷플릭스 안내 지도', () => {
       const screen = NETFLIX[next]
       expect('avoid' in screen && screen.avoid, next).toContain('재가입')
     }
+  })
+
+  it('가입하라고 나오면 가입을 막고, 이미 끊은 뒤라면 끝낸다', () => {
+    const asked = NETFLIX.codeCheck
+    expect(asked.kind === 'ask' && asked.choices).toContainEqual({ label: '가입하라고 나와요', to: 'notHere' })
+    expect(nextOf('notHere')).toContain('done')
+  })
+
+  it('해지 화면을 여는 곳마다 일시정지를 누르지 말라고 한다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind === 'do' && node.open.url.endsWith('/cancelplan')) expect(node.avoid, id).toContain('일시정지')
+    }
+  })
+
+  it('계정이나 해지 화면으로 보내기 전에, 가입 단추를 누르지 말라고 먼저 알린다', () => {
+    for (const id of NODE_IDS) {
+      const node = NETFLIX[id]
+      if (node.kind === 'do' && id !== 'reset') expect(node.avoid, id).toContain('가입')
+    }
+  })
+
+  it('들어가는 길마다, 비밀번호를 넣으라고 나오면 새로 만들게 한다', () => {
+    for (const id of ['codeCheck', 'emailCheck', 'otherCheck'] as const) expect(nextOf(id), id).toContain('reset')
   })
 
   it('다른 계정으로 들어가기 전에 먼저 나온다', () => {

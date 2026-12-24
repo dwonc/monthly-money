@@ -80,7 +80,7 @@ export const SERVICES: Record<ServiceId, Service> = {
     cue: '여기 없는 것도',
     kind: 'script',
     body: '카드 뒷면에 적힌 번호로 전화해서 이렇게 말하세요.',
-    script: '제 카드에서 매달 자동으로 나가는 돈이 뭐가 있는지 알려 주세요.',
+    script: '제 카드에서 매달 자동으로 나가는 돈이 뭐가 있는지, 끊으려면 어디로 전화하는지 알려 주세요.',
     note: '들은 이름을 종이에 적어 두세요.',
   },
   play: {
