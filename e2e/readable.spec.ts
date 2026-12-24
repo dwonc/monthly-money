@@ -61,7 +61,7 @@ for (const { width, zoom } of sizes) {
 }
 
 test('넷플릭스를 여는 단추는 스크롤하지 않아도 보인다', async ({ page }) => {
-  for (const id of ['form', 'code', 'email', 'reset', 'confirm']) {
+  for (const id of ['form', 'code', 'email', 'reset', 'confirm', 'other']) {
     await page.goto(`/#/netflix/${id}`)
     await expect(page.locator('.actions .button--main')).toBeInViewport({ ratio: 1 })
   }
