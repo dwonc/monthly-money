@@ -5,6 +5,7 @@ import { COME_BACK_SPEECH, ComeBack } from '../ui/ComeBack'
 import { Logo } from '../ui/Logo'
 import { OpenLink } from '../ui/OpenLink'
 import { Screen } from '../ui/Screen'
+import { Shot } from '../ui/Shot'
 
 type Props = { id: ServiceId; check: boolean; onDone: (id: ServiceId) => void }
 
@@ -67,16 +68,18 @@ export function Service({ id, check, onDone }: Props) {
   return (
     <Screen
       title={title}
-      speech={toSpeech([title, lead, ...service.path, service.tip, COME_BACK_SPEECH])}
+      speech={toSpeech([title, lead, ...service.path, service.avoid, service.tip, COME_BACK_SPEECH])}
       top={<Logo id={id} />}
       footer={<OpenLink url={service.open.url} label={service.open.label} next={to.serviceCheck(id)} />}
     >
       <p className="lead">{lead}</p>
+      {service.shot && <Shot id={service.shot} />}
       <ol className="path">
         {service.path.map((name) => (
           <li key={name}>{name}</li>
         ))}
       </ol>
+      {service.avoid && <p className="avoid">{service.avoid}</p>}
       {service.tip && <p className="note">{service.tip}</p>}
       <ComeBack />
     </Screen>

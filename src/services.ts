@@ -1,3 +1,5 @@
+import type { ShotId } from './guide/shots'
+
 /** 고르는 화면에 나오는 서비스와, 어디서 끊는지. 메뉴 이름의 근거를 source 에 적는다. */
 export const PICKABLE = [
   'netflix',
@@ -20,7 +22,7 @@ export type Service = {
   cue: string
 } & (
   | { kind: 'guide' }
-  | { kind: 'link'; path: string[]; tip?: string; open: { label: string; url: string }; source: string }
+  | { kind: 'link'; path: string[]; tip?: string; avoid?: string; shot?: ShotId; open: { label: string; url: string }; source: string }
   | { kind: 'script'; body: string; script: string; note: string }
 )
 
@@ -31,6 +33,7 @@ export const SERVICES: Record<ServiceId, Service> = {
     cue: '광고 없는 유튜브',
     kind: 'link',
     path: ['취소할 멤버십', '그대로 취소', '취소'],
+    tip: '가족 멤버십이면 가족 대표만 끊을 수 있어요.',
     open: { label: '유튜브 멤버십 열기', url: 'https://www.youtube.com/paid_memberships' },
     source: 'https://support.google.com/youtube/answer/6308278?hl=ko',
   },
@@ -38,9 +41,11 @@ export const SERVICES: Record<ServiceId, Service> = {
     name: '쿠팡 와우',
     cue: '쿠팡 무료 배송',
     kind: 'link',
-    path: ['마이쿠팡', '설정', '와우 멤버십', '해지하기'],
+    path: ['맨 아래 사람 그림', '오른쪽 위 톱니 그림', '와우 멤버십', '맨 아래 해지하기', '해지 신청 완료하기'],
+    avoid: "'멤버십 혜택 유지하기'는 누르지 마세요. 돈이 계속 나가요.",
+    shot: 'coupang',
     open: { label: '쿠팡 열기', url: 'https://www.coupang.com/' },
-    source: 'https://www.mt.co.kr/living/2025/12/12/2025121211154258298',
+    source: '쿠팡 앱 실제 화면(갤럭시, 2026-12-24). 마지막 단추를 누른 뒤는 보지 못함',
   },
   naver: {
     name: '네이버 멤버십',
