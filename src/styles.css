@@ -928,12 +928,29 @@ h2 {
 
 .demo__stage {
   color: var(--marker);
+  font-size: var(--text-small);
   font-weight: 750;
 }
 
 .demo__say {
   font-size: var(--text-step);
   font-weight: 750;
+}
+
+.demo__note,
+.demo__hint {
+  font-size: var(--text-small);
+}
+
+/* 네모 높이가 바뀌면 누를 곳이 밀려 안내가 깜빡인다. 자리를 차지하지 않고 네모 밑에 덧댄다. */
+.demo__hint {
+  position: absolute;
+  inset-block-start: calc(100% - var(--hairline));
+  inset-inline: 0;
+  padding: 0 var(--space-16) var(--space-12);
+  background: inherit;
+  font-weight: 750;
+  pointer-events: none;
 }
 
 .demo__page {
@@ -977,6 +994,11 @@ h2 {
   border-radius: var(--radius);
   outline: calc(var(--heavy) * 2) solid var(--marker);
   outline-offset: var(--space-2);
+  box-shadow: 0 0 0 calc(var(--heavy) * 2 + var(--space-4)) var(--ink);
+}
+
+.demo__avoid {
+  filter: drop-shadow(0 0 var(--space-2) var(--paper)) drop-shadow(0 0 var(--space-2) var(--paper));
 }
 
 .demo__avoid::before {
@@ -985,7 +1007,8 @@ h2 {
   inset: 0;
   inline-size: var(--number-size);
   block-size: var(--number-size);
-  margin: auto;
+  /* 가운데에 치면 단추 이름이 가려져 무엇을 누르지 말라는지 모른다. */
+  margin: auto var(--space-12) auto auto;
   background: var(--ink);
   clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
 }

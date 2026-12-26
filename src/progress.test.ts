@@ -31,6 +31,11 @@ describe('진행 상황', () => {
     expect(parseProgress('{"netflix":"없어진 화면"}').netflix).toBe('start')
   })
 
+  it('앱 체험판을 열어 봐도 하던 데는 그대로다', () => {
+    const left = visit(EMPTY, to.guide('codeCheck'))
+    expect(visit(left, '#/demo')).toBe(left)
+  })
+
   it('넷플릭스 안내가 끝나면 목록에도 끝난 것으로 남는다', () => {
     const finished = visit(EMPTY, to.guide('done'))
     expect(finished.done).toEqual(['netflix'])

@@ -14,6 +14,8 @@ type Props = {
   children?: ReactNode
   /** 화면 아래에 붙어 있는 단추 */
   footer?: ReactNode
+  /** 아래에 글이 더 있다고 알려 줄지. 어디로 밀지 스스로 알려 주는 화면은 끈다 */
+  tellMore?: boolean
 }
 
 /**
@@ -36,10 +38,11 @@ function useMoreBelow() {
   return { end, more }
 }
 
-export function Screen({ title, speech, home = true, top, children, footer }: Props) {
+export function Screen({ title, speech, home = true, top, children, footer, tellMore = true }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const { speaking, toggle } = useSpeech(speech)
-  const { end, more } = useMoreBelow()
+  const { end, more: below } = useMoreBelow()
+  const more = below && tellMore
 
   // 화면이 바뀌면 맨 위부터 보이고, 화면 읽기 프로그램도 제목부터 읽게 한다.
   useEffect(() => {

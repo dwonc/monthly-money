@@ -5,25 +5,33 @@ import { STAGES } from '../guide/netflix'
 import { toSpeech } from '../speech'
 import { Screen } from '../ui/Screen'
 
-type Box = { left: number; top: number; width: number; height: number }
-type Seen = Item & { box: Box }
+type Seen = Item & { el: HTMLElement; box: { left: number; top: number; width: number; height: number } }
 
 /** 앱처럼 화면에 보이는 글자와 자리를 읽는다. 어느 연습 화면인지는 모르는 채로 판단한다. */
 function read(phone: HTMLElement): Seen[] {
   const origin = phone.getBoundingClientRect()
-  return [...phone.querySelectorAll<HTMLElement>('[data-part]')].map((el) => {
+  return [...phone.querySelectorAll<HTMLElement>('.demo__page > *')].map((el) => {
     const { left, top, width, height } = el.getBoundingClientRect()
     return {
-      text: el.dataset.text ?? '',
+      el,
+      text: el.textContent ?? '',
       input: el.dataset.input as Item['input'],
       filled: el.dataset.filled === 'true',
-      box: { left: left - origin.left, top: top - origin.top, width, height },
+      box: { left: left - origin.left - phone.clientLeft, top: top - origin.top - phone.clientTop, width, height },
     }
   })
 }
 
+/** 누를 곳이 화면 밖이거나 다른 것에 가렸으면 어디로 밀지. */
+function scrollHint(target: Element): string {
+  const { left, top, width, height } = target.getBoundingClientRect()
+  const middle = top + height / 2
+  if (target.contains(document.elementFromPoint(left + width / 2, middle))) return ''
+  return middle > innerHeight / 2 ? '↓ 화면을 위로 밀면 아래에 있어요' : '↑ 화면을 아래로 밀면 위에 있어요'
+}
+
 const NAME = '누를 곳을 그려 주는 앱, 연습해 보기'
-const LEAD = '진짜 넷플릭스가 아니라 연습용이에요. 칸을 누르면 예시 글자가 채워져요. 아무것도 보내지 않아요.'
+const LEAD = '노란 테두리만 따라 누르세요. 아무것도 보내지 않아요.'
 
 /** 화면 위에 누를 곳을 그려 주면 어떤지 눌러 보는 체험판. */
 export function Demo() {
@@ -31,7 +39,9 @@ export function Demo() {
   const [filled, setFilled] = useState<string[]>([])
   const [wrong, setWrong] = useState('')
   const [step, setStep] = useState<Step<Seen> | null>(null)
+  const [hint, setHint] = useState('')
   const phone = useRef<HTMLDivElement>(null)
+  const shown = useRef<PageId>('form')
   const { parts, after, why } = PAGES[page]
 
   const go = (to: PageId) => {
@@ -42,12 +52,27 @@ export function Demo() {
   }
 
   useLayoutEffect(() => {
-    if (!phone.current) return
-    const look = () => phone.current && setStep(next(read(phone.current)))
+    const root = phone.current
+    if (!root) return
+    // 새 화면은 휴대폰에서 새로 열린 것처럼 맨 위부터 보인다.
+    if (shown.current !== page) root.scrollIntoView()
+    shown.current = page
+
+    let now: Step<Seen> | null = null
+    const checkScroll = () => setHint(now?.target ? scrollHint(now.target.el) : '')
+    const look = () => {
+      now = next(read(root))
+      setStep(now)
+      checkScroll()
+    }
     look()
     const watcher = new ResizeObserver(look)
-    watcher.observe(phone.current)
-    return () => watcher.disconnect()
+    watcher.observe(root)
+    window.addEventListener('scroll', checkScroll, { passive: true })
+    return () => {
+      watcher.disconnect()
+      window.removeEventListener('scroll', checkScroll)
+    }
   }, [page, filled])
 
   const waiting = after && parts.every((part) => part.kind !== 'input' || filled.includes(part.text))
@@ -64,18 +89,19 @@ export function Demo() {
     if (part.kind === 'input') {
       setWrong('')
       setFilled((now) => (now.includes(part.text) ? now : [...now, part.text]))
-    } else if (part.text === step?.avoid?.text) {
-      setWrong('✕ 친 단추예요. 진짜였다면 돈이 나갈 수 있어요')
+    } else if ('stop' in part && part.stop) {
+      setWrong(`✕ 친 단추예요. ${part.stop}`)
     } else if ('to' in part && part.to && part.text === step?.target?.text) {
       go(part.to)
     } else {
-      setWrong('노란 테두리가 있는 곳을 누르세요')
+      setWrong(hint ? '' : '노란 테두리가 있는 곳을 누르세요')
     }
   }
 
   const finished = page === 'done'
+  const note = wrong || step?.note
   return (
-    <Screen title={NAME} speech={toSpeech([NAME, LEAD, step?.say, step?.note, why])} home={false}>
+    <Screen title={NAME} speech={toSpeech([NAME, LEAD, step?.say, step?.note, why])} home={false} tellMore={false}>
       <p className="lead">{LEAD}</p>
       <div className="demo" ref={phone}>
         <div className="demo__banner" role="status">
@@ -83,27 +109,30 @@ export function Demo() {
             {finished ? '3단계 모두 끝' : step ? `3단계 중 ${step.stage}단계 · ${STAGES[step.stage - 1]}` : '화면을 읽고 있어요'}
           </p>
           <p className="demo__say">{finished ? '이렇게 끝까지 데려다줘요' : step?.say}</p>
-          {(wrong || step?.note) && <p className="demo__note">{wrong || step?.note}</p>}
+          {note && <p className="demo__note">{note}</p>}
+          {hint && <p className="demo__hint">{hint}</p>}
         </div>
         <div className="demo__page">
-          <p className="demo__label">연습용 화면</p>
+          <p className="demo__label">진짜 넷플릭스가 아닌 연습용</p>
           {parts.map((part) => {
-            const marks = {
-              'data-part': part.kind,
-              'data-text': part.text,
-              'data-input': part.kind === 'input' ? (part.password ? 'password' : 'text') : undefined,
-              'data-filled': filled.includes(part.text),
-            }
-            if (part.kind === 'title') return <h2 key={part.text} {...marks}>{part.text}</h2>
-            if (part.kind === 'text') return <p key={part.text} {...marks}>{part.text}</p>
+            if (part.kind === 'title') return <h2 key={part.text}>{part.text}</h2>
+            if (part.kind === 'text') return <p key={part.text}>{part.text}</p>
+            const done = filled.includes(part.text)
             return (
-              <button key={part.text} type="button" className={`demo__${part.kind}`} onClick={() => press(part)} {...marks}>
-                {part.kind === 'input' && filled.includes(part.text) ? part.sample : part.text}
+              <button
+                key={part.text}
+                type="button"
+                className={`demo__${part.kind}`}
+                data-input={part.kind === 'input' ? (part.password ? 'password' : 'text') : undefined}
+                data-filled={done}
+                onClick={() => press(part)}
+              >
+                {part.kind === 'input' && done ? part.sample : part.text}
               </button>
             )
           })}
         </div>
-        {step?.target && <span className="demo__mark" style={step.target.box} />}
+        {step?.target && !hint && <span className="demo__mark" style={step.target.box} />}
         {step?.avoid && <span className="demo__avoid" style={step.avoid.box} />}
       </div>
       <p className="note">{why}</p>
