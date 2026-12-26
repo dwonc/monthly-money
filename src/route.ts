@@ -9,6 +9,8 @@ export type Route =
   /** check 는 바로가기를 다녀온 뒤 어떻게 됐는지 묻는 화면 */
   | { name: 'service'; id: ServiceId; check: boolean }
   | { name: 'guide'; node: NodeId }
+  /** 화면 위 안내 체험판. 어머니가 쓰는 길에서는 잇지 않는다 */
+  | { name: 'demo' }
 
 export const to = {
   pick: () => '#/pick',
@@ -22,6 +24,7 @@ export function parseRoute(hash: string): Route {
   const [name, param, rest] = hash.replace(/^#\/?/, '').split('/')
   if (name === 'pick') return { name }
   if (name === 'list') return { name }
+  if (name === 'demo') return { name }
   if (name === 'service' && isServiceId(param)) return { name, id: param, check: rest === 'check' }
   if (name === 'netflix' && isNodeId(param)) return { name: 'guide', node: param }
   return { name: 'entry' }

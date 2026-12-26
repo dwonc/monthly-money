@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { isKakaoInApp } from './kakao'
 import { EMPTY, markDone, togglePick, unmarkDone } from './progress'
 import { parseRoute, to } from './route'
+import { Demo } from './screens/Demo'
 import { Guide } from './screens/Guide'
 import { KakaoGate } from './screens/KakaoGate'
 import { List } from './screens/List'
@@ -40,6 +41,8 @@ export function App() {
       return (
         <Service id={route.id} check={route.check} onDone={(id) => update((now) => markDone(now, id))} />
       )
+    case 'demo':
+      return <Demo />
     case 'guide':
       return (
         <Guide

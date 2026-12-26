@@ -67,7 +67,8 @@ export const unmarkDone = (progress: Progress, id: ServiceId): Progress => ({
 /** 화면을 옮길 때마다 기억한다. 넷플릭스 안내가 끝나면 목록에도 끝난 것으로 남긴다. */
 export function visit(progress: Progress, hash: string): Progress {
   const route = parseRoute(hash)
-  if (route.name === 'entry') return progress
+  // 체험판을 열어 봐도 하던 데는 그대로 둔다.
+  if (route.name === 'entry' || route.name === 'demo') return progress
   if (route.name !== 'guide') return { ...progress, last: hash }
   const next = route.node === 'done' ? markDone(progress, 'netflix') : progress
   return { ...next, last: hash, netflix: route.node }

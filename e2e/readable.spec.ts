@@ -7,6 +7,7 @@ const others = [...PICKABLE, ALWAYS].filter((id) => id !== 'netflix')
 const screens = [
   '#/pick',
   '#/list',
+  '#/demo',
   ...NODE_IDS.map((id) => `#/netflix/${id}`),
   ...others.map((id) => `#/service/${id}`),
   ...others.filter((id) => SERVICES[id].kind === 'link').map((id) => `#/service/${id}/check`),
