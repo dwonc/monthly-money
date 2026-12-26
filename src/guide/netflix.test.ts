@@ -63,19 +63,22 @@ describe('넷플릭스 안내 지도', () => {
     }
   })
 
-  it.each(['formCheck', 'confirmCheck'] as const)('%s 에서 이 계정에 없다고 하면, 재가입을 막고 다른 계정을 찾게 한다', (id) => {
+  it.each(['formCheck', 'confirmCheck'] as const)('%s 에서 이미 해지됐다고 하면, 끝내지 않고 재시작을 막으며 다른 계정을 찾게 한다', (id) => {
     const node = NETFLIX[id]
-    expect(node.kind === 'ask' && node.choices).toContainEqual({ label: '이 계정엔 없어요', to: 'notHere' })
-    for (const next of ['notHere', 'other'] as const) {
+    expect(node.kind === 'ask' && node.choices).toContainEqual({ label: '이미 해지됐다고 나와요', to: 'already' })
+    // 멤버십이 없는 계정에도 넷플릭스는 '이미 해지되었습니다'라고 말한다. 끝난 것과 헷갈리면 안 된다.
+    const toDone = node.kind === 'ask' ? node.choices.filter((choice) => choice.to === 'done') : []
+    expect(toDone.map((choice) => choice.label)).toEqual(['해지 단추를 누르고 끝냈어요'])
+    for (const next of ['already', 'notHere', 'other'] as const) {
       const screen = NETFLIX[next]
-      expect('avoid' in screen && screen.avoid, next).toContain('재가입')
+      expect('avoid' in screen && screen.avoid, next).toContain('멤버십 재시작')
     }
   })
 
   it('가입하라고 나오면 가입을 막고, 이미 끊은 뒤라면 끝낸다', () => {
     const asked = NETFLIX.codeCheck
     expect(asked.kind === 'ask' && asked.choices).toContainEqual({ label: '가입하라고 나와요', to: 'notHere' })
-    expect(nextOf('notHere')).toContain('done')
+    expect(nextOf('already')).toContain('done')
   })
 
   it('해지 화면을 여는 곳마다 일시정지를 누르지 말라고 한다', () => {
@@ -88,7 +91,7 @@ describe('넷플릭스 안내 지도', () => {
   it('계정이나 해지 화면으로 보내기 전에, 가입 단추를 누르지 말라고 먼저 알린다', () => {
     for (const id of NODE_IDS) {
       const node = NETFLIX[id]
-      if (node.kind === 'do' && id !== 'reset') expect(node.avoid, id).toContain('가입')
+      if (node.kind === 'do' && id !== 'reset') expect(node.avoid, id).toContain('멤버십 재시작')
     }
   })
 

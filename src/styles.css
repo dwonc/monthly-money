@@ -909,6 +909,50 @@ h2 {
   margin-block-start: var(--space-4);
 }
 
+/* 실제 화면 조각 */
+.shot {
+  display: grid;
+  gap: var(--space-12);
+  margin-block-start: var(--space-16);
+}
+
+.shot__piece {
+  position: relative;
+  border: var(--hairline) solid var(--line);
+}
+
+.shot__piece img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.shot__mark {
+  position: absolute;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: var(--heavy) solid var(--marker);
+  border-radius: var(--round);
+  outline: var(--hairline) solid var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.shot__piece--avoid {
+  border: var(--heavy) solid var(--ink);
+}
+
+.shot__piece--avoid::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 16%;
+  inline-size: var(--number-size);
+  block-size: var(--number-size);
+  margin-block: auto;
+  background: var(--ink);
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+}
+
 .say {
   padding: var(--space-24) var(--space-16);
   border-block: var(--border) solid var(--primary);

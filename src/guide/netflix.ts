@@ -9,6 +9,7 @@
  * 단추 이름은 넷플릭스 화면에 보이는 글자 그대로 적는다. 근거는 docs/design.md 의 '사실 확인'.
  */
 import type { PictureId } from './pictures'
+import type { ShotId } from './shots'
 
 export const NODE_IDS = [
   'start',
@@ -23,6 +24,7 @@ export const NODE_IDS = [
   'resetCheck',
   'confirm',
   'confirmCheck',
+  'already',
   'notHere',
   'other',
   'otherCheck',
@@ -47,6 +49,8 @@ type Avoid = { avoid?: string }
 export type AskNode = Base & Avoid & {
   kind: 'ask'
   stage: Stage
+  /** 넷플릭스에서 보고 온 화면. 같은 화면인지 눈으로 맞춰 본다 */
+  shot?: ShotId
   choices: Choice[]
   /** 아직 못 했거나 그림을 다시 보고 싶을 때 돌아갈 곳 */
   again?: NodeId
@@ -72,8 +76,8 @@ const URLS = {
 } as const
 
 // 누르면 돈이 다시 나가는 단추. 넷플릭스에 가서 만나기 전에 먼저 알린다.
-const AVOID_ON_CANCEL = "'1개월간 일시정지'나 '재가입'은 누르지 마세요. 다시 돈이 나가요."
-const AVOID_ON_LOGIN = "'재가입'이나 '가입하기'는 누르지 마세요. 돈이 또 나갈 수 있어요."
+const AVOID_ON_CANCEL = "'1개월간 일시정지'나 '멤버십 재시작'은 누르지 마세요. 다시 돈이 나가요."
+const AVOID_ON_LOGIN = "'가입하기'나 '멤버십 재시작'은 누르지 마세요. 돈이 또 나갈 수 있어요."
 
 export const NETFLIX: Record<NodeId, GuideNode> = {
   start: {
@@ -112,9 +116,9 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 3,
     title: '넷플릭스에 뭐라고 나왔나요?',
     choices: [
-      { label: '해지됐다고 나왔어요', to: 'done' },
+      { label: '해지 단추를 누르고 끝냈어요', to: 'done' },
       { label: '비밀번호가 틀렸거나 몰라요', to: 'code' },
-      { label: '이 계정엔 없어요', to: 'notHere' },
+      { label: '이미 해지됐다고 나와요', to: 'already' },
       { label: '다른 말이 나왔어요', to: 'call' },
     ],
     again: 'form',
@@ -227,14 +231,27 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     stage: 3,
     title: '넷플릭스에 뭐라고 나왔나요?',
     choices: [
-      { label: '해지됐다고 나왔어요', to: 'done' },
+      { label: '해지 단추를 누르고 끝냈어요', to: 'done' },
       { label: '비밀번호를 넣으래요', to: 'reset' },
-      { label: '이 계정엔 없어요', to: 'notHere' },
+      { label: '이미 해지됐다고 나와요', to: 'already' },
       { label: '다른 말이 나왔어요', to: 'call' },
     ],
     again: 'confirm',
   },
 
+  // 멤버십이 없는 계정에도 '이미 해지되었습니다'라고 나온다. 돈은 다른 계정에서 나가고 있을 수 있다.
+  already: {
+    kind: 'ask',
+    stage: 1,
+    title: '그래도 돈이 나가면 다른 계정이 있는 거예요',
+    shot: 'already',
+    avoid: "'멤버십 재시작'은 누르지 마세요. 돈이 또 나가요.",
+    choices: [
+      { label: '제가 해지한 거예요', to: 'done' },
+      { label: '다른 번호나 이메일이 있어요', to: 'other' },
+      { label: '없어요, 모르겠어요', to: 'callOther' },
+    ],
+  },
   notHere: {
     kind: 'ask',
     stage: 1,
@@ -244,7 +261,6 @@ export const NETFLIX: Record<NodeId, GuideNode> = {
     choices: [
       { label: '다른 번호나 이메일이 있어요', to: 'other' },
       { label: '없어요, 모르겠어요', to: 'callOther' },
-      { label: '아까 해지됐다고 나왔어요', to: 'done' },
     ],
   },
   // 들어가 있는 채로는 어느 링크를 눌러도 같은 계정이 열린다. 먼저 나와야 한다.
