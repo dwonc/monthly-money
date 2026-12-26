@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import film from '../assets/live-guide.mp4'
+import poster from '../assets/live-guide.jpg'
 import { PAGES, type PageId, type Part } from '../demo/pages'
 import { next, type Item, type Step } from '../demo/rules'
 import { STAGES } from '../guide/netflix'
@@ -30,7 +32,10 @@ function scrollHint(target: Element): string {
   return middle > innerHeight / 2 ? '↓ 화면을 위로 밀면 아래에 있어요' : '↑ 화면을 아래로 밀면 위에 있어요'
 }
 
-const NAME = '누를 곳을 그려 주는 앱, 연습해 보기'
+const NAME = '폰 위의 내비게이션'
+const TOP = '누를 곳을 화면 위에 그려 줘요. 아래에서 직접 눌러 보세요.'
+const FILM =
+  '실제 휴대폰에서 찍은 영상이에요. 번호와 자판은 가리고, 개인정보가 나오는 부분은 잘라 냈어요. 넷플릭스와 관계없이 만든 실험이에요.'
 const LEAD = '노란 테두리만 따라 누르세요. 아무것도 보내지 않아요.'
 
 /** 화면 위에 누를 곳을 그려 주면 어떤지 눌러 보는 체험판. */
@@ -101,7 +106,22 @@ export function Demo() {
   const finished = page === 'done'
   const note = wrong || step?.note
   return (
-    <Screen title={NAME} speech={toSpeech([NAME, LEAD, step?.say, step?.note, why])} home={false} tellMore={false}>
+    <Screen title={NAME} speech={toSpeech([NAME, TOP, FILM, LEAD, step?.say, step?.note, why])} home={false} tellMore={false}>
+      <p className="lead">{TOP}</p>
+      <video
+        className="film"
+        src={film}
+        poster={poster}
+        width={600}
+        height={1086}
+        aria-label="앱이 넷플릭스 화면에 누를 곳을 그려 주는 영상"
+        controls
+        muted
+        playsInline
+        preload="metadata"
+      />
+      <p className="small">{FILM}</p>
+      <h2>직접 해 보기</h2>
       <p className="lead">{LEAD}</p>
       <div className="demo" ref={phone}>
         <div className="demo__banner" role="status">

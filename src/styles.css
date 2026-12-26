@@ -910,6 +910,17 @@ h2 {
 }
 
 /* 화면 위 안내 체험판 */
+/* 휴대폰 화면을 찍은 것이라 세로로 길다. 제목부터 재생 단추까지 한눈에 들어오게 높이로 맞춘다. */
+.film {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 66svh;
+  margin: var(--space-16) auto;
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+}
+
 .demo {
   position: relative;
   margin-block-start: var(--space-24);

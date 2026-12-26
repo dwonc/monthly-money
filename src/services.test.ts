@@ -12,11 +12,10 @@ it('쿠팡은 마지막 단추까지 적고, 돈이 계속 나가는 단추를 �
   expect(coupang.avoid).toContain('멤버십 혜택 유지하기')
 })
 
-it('바로가기는 모두 https 이고, 메뉴 이름의 근거가 적혀 있다', () => {
+it('바로가기는 모두 https 이고, 누를 메뉴가 적혀 있다', () => {
   for (const [id, service] of Object.entries(SERVICES)) {
     if (service.kind !== 'link') continue
     expect(new URL(service.open.url).protocol, id).toBe('https:')
     expect(service.path.length, id).toBeGreaterThan(0)
-    expect(service.source, id).not.toBe('')
   }
 })

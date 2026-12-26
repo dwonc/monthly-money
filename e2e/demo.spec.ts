@@ -63,6 +63,16 @@ for (const { width, height, zoom } of [
   })
 }
 
+test('실제 휴대폰 영상이 연습 화면보다 위에 있고 재생된다', async ({ page }) => {
+  await page.goto('/#/demo')
+  const video = page.locator('video')
+  await expect(video).toBeInViewport()
+  const [film, trial] = [(await video.boundingBox())!, (await page.locator('.demo').boundingBox())!]
+  expect(film.y + film.height).toBeLessThan(trial.y)
+  await video.evaluate((el: HTMLVideoElement) => el.play())
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.3)
+})
+
 test('체험판에서 ✕ 친 단추를 누르면 까닭을 알려 주고 넘어가지 않는다', async ({ page }) => {
   await page.goto('/#/demo')
   for (const name of PATH.slice(0, 3)) await button(page, name).click()
